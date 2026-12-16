@@ -6,12 +6,6 @@ species abundance, gene copy number and single nucleotide variants, per sample a
 There are two workflows. `main.nf` profiles samples against a database, and
 `build_database.nf` builds a database from your own genomes.
 
-Build the container image first, or set `--container` to a copy in a registry:
-
-```bash
-docker build --platform linux/amd64 -t midas:3.0.1-local docker
-```
-
 ## Profile samples
 
 ```bash
