@@ -247,7 +247,7 @@ workflow {
     )
 
     by_lanes = Channel.fromPath(params.input, checkIfExists: true)
-        .splitCsv(header: true)
+        .splitCsv(header: true, quote: '"')
         .map { row -> readsRow(row) }
         .groupTuple()
         .map { sample, r1, r2 ->

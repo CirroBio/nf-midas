@@ -29,6 +29,15 @@ RUN mkdir -p /opt/midas /tmp/midas && \
     chmod -R a+rX /opt/midas && \
     rm -rf /tmp/midas /tmp/midas.tar.gz
 
+# MIDAS never closes its worker pools, so now and then Python deadlocks on exit: the step has
+# written its results but never ends.
+RUN utils=$(echo /opt/conda/lib/python3*/site-packages/midas/common/utils.py) && \
+    sed -i \
+        -e 's/^    p = PoolClass(num_procs)$/    with PoolClass(num_procs) as p:/' \
+        -e 's/^    return p.map(func, items, chunksize=1)$/        results = p.map(func, items, chunksize=1)\n        p.close()\n        p.join()\n    return results/' \
+        "$utils" && \
+    grep -A4 'with PoolClass(num_procs) as p:' "$utils" | grep -q 'p.join()'
+
 ENV PATH=/opt/conda/bin:$PATH
 ENTRYPOINT []
 CMD ["/bin/bash"]

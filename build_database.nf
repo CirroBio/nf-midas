@@ -135,7 +135,7 @@ workflow {
     ASSIGN_IDS(genomes_csv)
 
     fastas = Channel.fromPath(genomes_csv)
-        .splitCsv(header: true)
+        .splitCsv(header: true, quote: '"')
         .map { row -> [row.genome, file(row.fasta, checkIfExists: true)] }
     ids = ASSIGN_IDS.out.genomes
         .splitCsv(header: true, sep: '\t')
